@@ -1,0 +1,172 @@
+/* ============================================================
+   Finance Dashboard — design tokens + layout
+   Aesthetic: modern fintech, light, airy, rounded cards
+   ============================================================ */
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.3; }
+}
+
+:root {
+  /* color — cool off-white base */
+  --bg:        #f4f6f9;
+  --surface:   #ffffff;
+  --surface-2: #f8fafc;
+  --surface-3: #f1f4f8;
+  --border:    #e6e9ef;
+  --border-2:  #dde2ea;
+  --text:      #11161f;
+  --text-2:    #4a5566;
+  --muted:     #8a93a3;
+  --faint:     #aeb6c2;
+
+  /* brand accent (overridden by tweak) */
+  --accent:      #2A6FDB;
+  --accent-weak: color-mix(in srgb, var(--accent) 12%, white);
+  --accent-ring: color-mix(in srgb, var(--accent) 30%, white);
+
+  /* market semantics — green up / red down */
+  --up:        #11a36b;
+  --up-weak:   color-mix(in srgb, var(--up) 12%, white);
+  --down:      #e5484d;
+  --down-weak: color-mix(in srgb, var(--down) 12%, white);
+
+  /* shape */
+  --radius:    14px;
+  --radius-sm: 10px;
+  --radius-xs: 8px;
+  --shadow-sm: 0 1px 2px rgba(16,22,31,.04), 0 1px 3px rgba(16,22,31,.06);
+  --shadow-md: 0 2px 6px rgba(16,22,31,.05), 0 8px 24px rgba(16,22,31,.06);
+
+  /* fonts */
+  --font-ui:   "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* density (overridden by [data-density]) */
+  --gap:     16px;
+  --pad:     16px;
+  --pad-sm:  12px;
+  --row-pad: 12px;
+  --fs-base: 14px;
+  --col-left:  292px;
+  --col-right: 372px;
+}
+
+[data-density="compact"] {
+  --gap:     11px;
+  --pad:     12px;
+  --pad-sm:  9px;
+  --row-pad: 8px;
+  --fs-base: 13px;
+  --radius:  11px;
+  --col-left:  264px;
+  --col-right: 344px;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--fs-base);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+#root { height: 100%; }
+.mono { font-family: var(--font-mono); font-feature-settings: "tnum" 1; font-variant-numeric: tabular-nums; }
+.pos { color: var(--up); }
+.neg { color: var(--down); }
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-thumb { background: #d3d9e2; border-radius: 99px; border: 2px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: #bcc4d0; background-clip: content-box; }
+
+/* ---------- App frame ---------- */
+.app {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+html, body { overflow: hidden; }
+
+/* top bar */
+.topbar {
+  height: 56px;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 20px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  z-index: 5;
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -.02em; font-size: 16px; }
+.brand .mark {
+  width: 26px; height: 26px; border-radius: 8px;
+  background: linear-gradient(150deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #000));
+  display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 13px;
+  box-shadow: var(--shadow-sm);
+}
+.topbar .spacer { flex: 1; }
+.portfolio-pill {
+  display: flex; align-items: baseline; gap: 10px;
+  padding: 7px 14px; border-radius: 99px;
+  background: var(--surface-3); border: 1px solid var(--border);
+}
+.portfolio-pill .lbl { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+.portfolio-pill .val { font-weight: 700; font-size: 15px; }
+.topbar .av {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: linear-gradient(140deg,#cdd6e3,#9aa6b6); color:#fff;
+  display: grid; place-items: center; font-weight: 700; font-size: 12px;
+}
+
+/* main 3-column grid — the two 1-track-wide gaps double as resize handles */
+.grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: var(--col-left) var(--gap) minmax(0,1fr) var(--gap) var(--col-right);
+  row-gap: var(--gap);
+  padding: var(--gap);
+  min-height: 0;
+}
+.col { min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: var(--gap); }
+
+.resize-handle {
+  position: relative;
+  align-self: stretch;
+  cursor: col-resize;
+  touch-action: none;
+}
+.resize-handle::after {
+  content: "";
+  position: absolute; top: 0; bottom: 0; left: 50%;
+  width: 3px; transform: translateX(-50%);
+  border-radius: 2px;
+  background: transparent;
+  transition: background .12s;
+}
+.resize-handle:hover::after,
+.resize-handle.dragging::after { background: var(--accent-ring); }
+.resize-handle.dragging { cursor: col-resize; }
+
+/* generic card */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  min-height: 0;
+}
+.card-h {
+  display: flex; align-items: center; gap: 10px;
+  padding: var(--pad-sm) var(--pad);
+  border-bottom: 1px solid var(--border);
+}
+.card-h h2 { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: -.01em; }
+.card-h .sub { color: var(--muted); font-size: 11px; font-weight: 600; }
+.card-h .spacer { flex: 1; }

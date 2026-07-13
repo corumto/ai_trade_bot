@@ -1,0 +1,6 @@
+yfinance
+numpy
+fastapi
+uvicorn[standard]
+mcp[cli]
+openai
